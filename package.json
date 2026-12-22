@@ -1,0 +1,11 @@
+{
+  "name": "zhang-zhengwen-legal-blog",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Bilingual legal blog for Zhang Zhengwen Legal Team, Shanghai Debund Law Firm",
+  "scripts": {
+    "build": "node build.mjs",
+    "serve": "python3 -m http.server 4173 --directory dist",
+    "convert": "python3 scripts/convert-docx.py"
+  }
+}

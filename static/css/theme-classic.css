@@ -1,0 +1,18 @@
+/* 备选方案一：经典深藏青 · 米白 · 暖金 */
+:root {
+  --navy: #10283d;
+  --navy-2: #1b3d59;
+  --navy-3: #27506f;
+  --gold: #ad8a53;
+  --gold-light: #d5bc92;
+  --gold-soft: #f3ebdd;
+  --ivory: #f8f6f1;
+  --ink: #1e2a35;
+  --muted: #5e6c79;
+  --line: #e5e1d8;
+  --shadow: 0 8px 28px rgba(16, 40, 61, .07);
+}
+.hero { background: linear-gradient(135deg, #0d2235 0%, #173854 55%, #10283d 100%); }
+.hero::before { opacity: .16; }
+.btn-primary:hover { background: #987746; }
+.card:hover { border-color: var(--gold-light); }

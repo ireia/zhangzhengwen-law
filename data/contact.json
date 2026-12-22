@@ -1,0 +1,17 @@
+{
+  "phone": "021-50303372",
+  "phone_intl": "+86 21 5030 3372",
+  "email": "zhangzhengwen@debund.com",
+  "wechat_id": "",
+  "wechat_qr": "",
+  "whatsapp": "",
+  "address_zh": "",
+  "address_en": "",
+  "office_hours_zh": "咨询以预约为准",
+  "office_hours_en": "By appointment",
+  "timezone_zh": "北京时间（UTC+8）",
+  "timezone_en": "China Standard Time (UTC+8)",
+  "consultation_note_zh": "如需咨询，请通过电话或邮件简要说明所在国家/地区、涉及资产类型及当前进展，团队将尽快与您联系。请勿在首次沟通中发送密码、完整账户信息或其他敏感资料。",
+  "consultation_note_en": "For enquiries, please briefly indicate your country/region of residence, the type of assets involved and the current stage by phone or email. Please avoid sending passwords, full account details or other sensitive data in initial correspondence.",
+  "_setup_note": "Empty fields (wechat_id, wechat_qr, whatsapp, address_zh, address_en) are hidden on the site and can be filled in /admin at any time."
+}

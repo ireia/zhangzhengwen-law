@@ -1,0 +1,103 @@
+# Decap CMS / Decap Turbo configuration
+# 上线前唯一需要手改的地方：把 turbo_site_id 换成你在 https://turbo.decapcms.org 创建站点后获得的 Site ID (UUID)
+backend:
+  name: turbo-github
+  turbo_site_id: REPLACE_WITH_YOUR_TURBO_SITE_ID
+  branch: main
+
+media_folder: "static/uploads"
+public_folder: "/uploads"
+
+collections:
+  - name: "articles"
+    label: "实务文章 / Articles"
+    label_singular: "文章 / Article"
+    folder: "content/articles"
+    create: true
+    slug: "{{slug}}"
+    summary: "{{title}} ({{date}})"
+    fields:
+      - { label: "中文标题 / Title (ZH)", name: "title", widget: "string" }
+      - { label: "英文标题 / Title (EN)", name: "title_en", widget: "string" }
+      - { label: "URL 标识 / Slug", name: "slug", widget: "string", hint: "英文小写与短横线，例如 removing-chinese-assets-abroad；请与文件名一致" }
+      - { label: "发布日期 / Publish Date", name: "date", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false }
+      - { label: "作者 / Author", name: "author", widget: "string" }
+      - { label: "中文分类 / Category (ZH)", name: "category", widget: "select", options: ["资产转移", "涉外婚姻", "涉外继承", "涉外程序", "税务与房产"] }
+      - { label: "英文分类 / Category (EN)", name: "category_en", widget: "select", options: ["Asset Transfer", "Cross-Border Marriage", "Cross-Border Inheritance", "Cross-Border Procedure", "Tax & Real Estate"] }
+      - { label: "标签 / Tags", name: "tags", widget: "list", required: false }
+      - { label: "中文摘要 / Summary (ZH)", name: "summary_zh", widget: "text", required: false }
+      - { label: "英文摘要 / Summary (EN)", name: "summary_en", widget: "text", required: false }
+      - { label: "首页精选 / Featured", name: "featured", widget: "boolean", default: false }
+      - { label: "中文正文 / Body", name: "body", widget: "markdown" }
+
+  - name: "team"
+    label: "律师团队 / Team"
+    label_singular: "成员 / Member"
+    folder: "content/team"
+    create: true
+    slug: "{{slug}}"
+    fields:
+      - { label: "中文姓名 / Name (ZH)", name: "name", widget: "string" }
+      - { label: "英文姓名 / Name (EN)", name: "name_en", widget: "string" }
+      - { label: "中文职务 / Role (ZH)", name: "role", widget: "string" }
+      - { label: "英文职务 / Role (EN)", name: "role_en", widget: "string" }
+      - { label: "排序 / Order", name: "order", widget: "number", default: 10 }
+      - { label: "照片 / Photo", name: "avatar", widget: "image", required: false }
+      - { label: "工作语言 / Languages (ZH)", name: "languages", widget: "string", required: false }
+      - { label: "工作语言 / Languages (EN)", name: "languages_en", widget: "string", required: false }
+      - { label: "邮箱 / Email", name: "email", widget: "string", required: false }
+      - { label: "个人主页 / Profile URL", name: "profile_url", widget: "string", required: false }
+      - { label: "主推律师 / Featured", name: "featured", widget: "boolean", default: false }
+      - { label: "中文介绍 / Bio (ZH)", name: "body", widget: "markdown" }
+
+  - name: "site"
+    label: "站点与 SEO / Site & SEO"
+    files:
+      - name: "settings"
+        label: "站点设置 / Site Settings"
+        file: "data/site.json"
+        format: "json"
+        fields:
+          - { label: "中文站名", name: "site_name_zh", widget: "string" }
+          - { label: "英文站名", name: "site_name_en", widget: "string" }
+          - { label: "中文简称", name: "short_name_zh", widget: "string" }
+          - { label: "英文简称", name: "short_name_en", widget: "string" }
+          - { label: "中文标语", name: "tagline_zh", widget: "text" }
+          - { label: "英文标语", name: "tagline_en", widget: "text" }
+          - { label: "中文 SEO 标题", name: "meta_title_zh", widget: "string" }
+          - { label: "英文 SEO 标题", name: "meta_title_en", widget: "string" }
+          - { label: "中文 SEO 描述", name: "meta_description_zh", widget: "text" }
+          - { label: "英文 SEO 描述", name: "meta_description_en", widget: "text" }
+          - { label: "中文关键词", name: "keywords_zh", widget: "string" }
+          - { label: "英文关键词", name: "keywords_en", widget: "string" }
+          - { label: "律所中文名", name: "firm_name_zh", widget: "string" }
+          - { label: "律所英文名", name: "firm_name_en", widget: "string" }
+          - { label: "律所官网", name: "firm_url", widget: "string" }
+          - { label: "律师主页链接", name: "lawyer_profile_url", widget: "string" }
+          - { label: "Netlify 子域名前缀", name: "netlify_subdomain", widget: "string", hint: "修改后需同步更新 Netlify 站点域名与 canonical" }
+          - { label: "社交分享图片", name: "og_image", widget: "string" }
+          - { label: "中文免责声明", name: "disclaimer_zh", widget: "text" }
+          - { label: "英文免责声明", name: "disclaimer_en", widget: "text" }
+
+  - name: "contact"
+    label: "联系方式 / Contact"
+    files:
+      - name: "info"
+        label: "联系信息 / Contact Details"
+        file: "data/contact.json"
+        format: "json"
+        fields:
+          - { label: "电话", name: "phone", widget: "string" }
+          - { label: "国际格式电话", name: "phone_intl", widget: "string" }
+          - { label: "邮箱", name: "email", widget: "string" }
+          - { label: "微信号（留空则不显示）", name: "wechat_id", widget: "string", required: false }
+          - { label: "微信二维码（留空则不显示）", name: "wechat_qr", widget: "image", required: false }
+          - { label: "WhatsApp（留空则不显示）", name: "whatsapp", widget: "string", required: false }
+          - { label: "中文办公地址（留空则不显示）", name: "address_zh", widget: "string", required: false }
+          - { label: "英文办公地址（留空则不显示）", name: "address_en", widget: "string", required: false }
+          - { label: "中文咨询时间", name: "office_hours_zh", widget: "string" }
+          - { label: "英文咨询时间", name: "office_hours_en", widget: "string" }
+          - { label: "中文时区", name: "timezone_zh", widget: "string" }
+          - { label: "英文时区", name: "timezone_en", widget: "string" }
+          - { label: "中文咨询提示", name: "consultation_note_zh", widget: "text" }
+          - { label: "英文咨询提示", name: "consultation_note_en", widget: "text" }

@@ -1,0 +1,19 @@
+/* 方案三：深石板灰 · 象牙白 · 铜橙（现代极简） */
+:root {
+  --navy: #1b2430;
+  --navy-2: #2c3b4e;
+  --navy-3: #3d5068;
+  --gold: #c2764a;
+  --gold-light: #e5b492;
+  --gold-soft: #f8eee8;
+  --ivory: #f4f5f7;
+  --ink: #1a222c;
+  --muted: #63707e;
+  --line: #e2e6eb;
+  --radius: 2px;
+}
+.hero { background: linear-gradient(120deg, #141c26 0%, #253447 60%, #1a2431 100%); }
+.hero::before { opacity: .06; background-image: radial-gradient(circle at 82% 18%, var(--gold-light) 0, transparent 34%); }
+.btn-primary:hover { background: #a8623c; }
+.card { padding: 24px; }
+.card-icon { border-radius: 2px; }
