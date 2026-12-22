@@ -372,7 +372,7 @@ function articleCard(a, lang) {
     </div>
     <div>
       <div class="card-meta">${esc(a.author || "")} · ${Math.max(2, Math.round(a.body.length / 350))} ${esc(T[lang].readTime)}</div>
-      <span class="card-link">${esc(lang === "zh" ? "阅读全文" : "Read article")}</span>
+      <a class="card-link" href="${url}">${esc(lang === "zh" ? "阅读全文" : "Read article")}</a>
     </div>
   </article>`;
 }
