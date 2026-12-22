@@ -5,7 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <title>内容管理后台 · Decap CMS</title>
-  <script src="https://cdn.jsdelivr.net/npm/decap-cms@^3.0.0/dist/decap-cms.js"></script>
 </head>
-<body></body>
+<body>
+  <script>
+    window.addEventListener('error', function (e) {
+      if (document.getElementById('cms-diag')) return;
+      var box = document.createElement('pre');
+      box.id = 'cms-diag';
+      box.style.cssText = 'position:fixed;left:0;right:0;bottom:0;margin:0;padding:10px 16px;background:#fff4f2;color:#a00;border-top:1px solid #e9b7b0;font:12px/1.5 monospace;white-space:pre-wrap;z-index:99999;max-height:120px;overflow:auto';
+      box.textContent = 'CMS diagnostic: ' + (e.message || '') + ' @ ' + (e.filename || '') + ':' + (e.lineno || '');
+      document.body.appendChild(box);
+    });
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/decap-cms@^3.0.0/dist/decap-cms.js" defer></script>
+</body>
 </html>
