@@ -22,7 +22,7 @@ copyStatic(path.join(ROOT, "static"), DIST);
 const site = JSON.parse(fs.readFileSync(path.join(ROOT, "data/site.json"), "utf8"));
 const contact = JSON.parse(fs.readFileSync(path.join(ROOT, "data/contact.json"), "utf8"));
 
-const BASE = `https://${site.netlify_subdomain}.netlify.app`;
+const BASE = "https://chinafamilylaw.com";
 
 /* ============================ i18n ============================ */
 const T = {
