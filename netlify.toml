@@ -17,3 +17,9 @@
   for = "/admin/*"
   [headers.values]
     X-Robots-Tag = "noindex, nofollow"
+
+[[redirects]]
+  from = "https://zhangzhengwen-law.netlify.app/*"
+  to = "https://chinafamilylaw.com/:splat"
+  status = 301
+  force = true
