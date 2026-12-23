@@ -22,7 +22,25 @@ copyStatic(path.join(ROOT, "static"), DIST);
 const site = JSON.parse(fs.readFileSync(path.join(ROOT, "data/site.json"), "utf8"));
 const contact = JSON.parse(fs.readFileSync(path.join(ROOT, "data/contact.json"), "utf8"));
 
-const BASE = "https://chinafamilylaw.com";
+const BASE = "https://chinafamilylaw.com"; // 主域名；如需临时回退：https://${site.netlify_subdomain}.netlify.app
+const TITLE_BRAND = { zh: site.short_name_zh, en: "China Family Law" };
+const DESC = {
+  zhList: "张正雯律师团队实务文章合集：移民财产转移、继承财产转移、上海房产售房款汇出、涉外离婚与外国判决承认、涉外继承税费及股权继承等法律实务解析。",
+  zhTeam: "上海大邦律师事务所权益合伙人张正雯律师，累计独立经办 600 余起诉讼案件，专注婚姻家事、财富传承与海外华人境内资产合规转移，中英双语服务。",
+  enHome: "Zhang Zhengwen Legal Team at Shanghai Debund Law Offices advises overseas Chinese on Chinese asset transfers abroad, inheritance, and cross-border family law.",
+  enList: "Practical legal guides for overseas Chinese on immigration and inheritance property transfers, Shanghai property sales, cross-border divorce and taxation.",
+  enTeam: "Zhang Zhengwen, Equity Partner at Shanghai Debund Law Offices, has handled 600+ cases in family law, wealth succession and cross-border asset matters."
+};
+function clipDesc(s, max = 158) {
+  const txt = String(s || "").trim();
+  if (txt.length <= max) return txt;
+  let cut = txt.slice(0, max).replace(/[\s,;:、，；：]+$/, "");
+  if (/^[A-Za-z0-9\s"'().-]+$/.test(txt.slice(0, 60))) {
+    const sp = cut.lastIndexOf(" ");
+    if (sp > 100) cut = cut.slice(0, sp);
+  }
+  return cut + "…";
+}
 
 /* ============================ i18n ============================ */
 const T = {
@@ -138,6 +156,18 @@ function readCollection(dir) {
     const { data, body } = parseFrontmatter(fs.readFileSync(path.join(ROOT, dir, f), "utf8"));
     return { ...data, body, file: f };
   });
+}
+// Team markdown stores Chinese bio before "---" and English Profile after it.
+function extractProfile(m, lang) {
+  const parts = (m?.body || "").split(/\n---\n/);
+  const txt = (lang === "zh" ? parts[0] : (parts[1] || "")).trim();
+  return txt.replace(/^\*\*English Profile\*\*\s*/i, "").trim();
+}
+const AUTHOR_EN = { "张正雯": "Zhang Zhengwen", "周豫菡": "Zhou Yuhan" };
+function authorDisplay(zh, lang) {
+  if (lang === "zh") return zh || "";
+  return (zh || "").split(/\s+/).map(s => s.replace(/律师$/, ""))
+    .filter(Boolean).map(s => AUTHOR_EN[s] || s).join(" & ");
 }
 function inline(s) {
   let t = esc(s);
@@ -302,7 +332,7 @@ ${schema.some(s => s["@type"] === "Article") ? '<div class="read-progress" aria-
       <img class="brand-mark" src="/images/logo-debund.png" alt="Debund Law Firm">
       <span class="brand-text">
         <span class="brand-name">${esc(lang === "zh" ? site.short_name_zh : site.short_name_en)}</span>
-        <span class="brand-sub">${esc(lang === "zh" ? site.firm_name_en : site.firm_name_zh)}</span>
+        <span class="brand-sub">${esc(site.firm_name_en)}</span>
       </span>
     </a>
     <nav class="nav" aria-label="${lang === "zh" ? "主导航" : "Main navigation"}">${navHtml}</nav>
@@ -371,7 +401,7 @@ function articleCard(a, lang) {
       ${lang === "en" ? `<div class="article-en-note">${esc(T.en.readChinese)}</div>` : ""}
     </div>
     <div>
-      <div class="card-meta">${esc(a.author || "")} · ${Math.max(2, Math.round(a.body.length / 350))} ${esc(T[lang].readTime)}</div>
+      <div class="card-meta">${esc(authorDisplay(a.author, lang))} · ${Math.max(2, Math.round(a.body.length / 350))} ${esc(T[lang].readTime)}</div>
       <a class="card-link" href="${url}">${esc(lang === "zh" ? "阅读全文" : "Read article")}</a>
     </div>
   </article>`;
@@ -393,7 +423,7 @@ for (const lang of ["zh", "en"]) {
   const zhName = isZh ? site.short_name_zh : site.short_name_en;
   const featured = articles.filter(a => a.featured).slice(0, 4);
   const lead = team.find(m => m.featured) || team[0];
-  const leadBio = (lead?.body || "").split("\n\n")[0] || "";
+  const leadBio = extractProfile(lead, lang).split("\n\n")[0] || "";
 
   /* ---- Home ---- */
   const homeBody = `
@@ -463,7 +493,7 @@ for (const lang of ["zh", "en"]) {
   </div>
 </div></section>`;
   writePage(lang === "zh" ? "" : "en", lang, isZh ? site.meta_title_zh : site.meta_title_en,
-    isZh ? site.meta_description_zh : site.meta_description_en, homeBody, "", [
+    isZh ? site.meta_description_zh : DESC.enHome, homeBody, "", [
       baseOrg,
       { "@type": "Person", name: isZh ? lead.name : lead.name_en, jobTitle: isZh ? lead.role : lead.role_en, worksFor: { "@type": "Organization", name: site.firm_name_zh }, url: urlOf(lang, "team/") },
       { "@type": "WebSite", name: zhName, url: BASE + "/", inLanguage: isZh ? "zh-CN" : "en" }
@@ -489,8 +519,8 @@ for (const lang of ["zh", "en"]) {
   <div class="grid-3">${articles.map(a => articleCard(a, lang)).join("")}<div class="empty-state" data-empty hidden>${esc(t.emptyResult)}</div></div>
 </div></section>`;
   writePage(lang === "zh" ? "articles/" : "en/articles/", lang,
-    `${t.articlesPageTitle} | ${isZh ? site.short_name_zh : site.short_name_en}`,
-    isZh ? site.meta_description_zh : site.meta_description_en, listBody, "", [
+    `${t.articlesPageTitle} | ${TITLE_BRAND[lang]}`,
+    isZh ? DESC.zhList : DESC.enList, listBody, "", [
       { "@type": "Blog", name: t.articlesPageTitle, url: urlOf(lang, "articles/"), inLanguage: isZh ? "zh-CN" : "en",
         blogPost: articles.slice(0, 10).map(a => ({ "@type": "BlogPosting", headline: isZh ? a.title : a.title_en, url: urlOf(lang, `articles/${a.slug}/`), datePublished: a.date })) }
     ]);
@@ -518,7 +548,7 @@ for (const lang of ["zh", "en"]) {
       <header class="article-header">
         <div class="card-meta"><span class="tag">${esc(isZh ? a.category : (a.category_en || a.category))}</span><time datetime="${esc(a.date)}">${esc(a.date)}</time></div>
         <h1>${esc(title)}</h1>
-        <div class="article-meta"><span>${esc(t.minRead)} ${Math.max(2, Math.round(a.body.length / 350))} ${esc(t.readTime)}</span><span>${esc(t.authorLabel)}：<strong>${esc(a.author || "")}</strong></span><span>${esc(lang === "zh" ? site.firm_name_zh : site.firm_name_en)}</span></div>
+        <div class="article-meta"><span>${esc(t.minRead)} ${Math.max(2, Math.round(a.body.length / 350))} ${esc(t.readTime)}</span><span>${esc(t.authorLabel)}${isZh ? "：" : ": "}<strong>${esc(authorDisplay(a.author, lang))}</strong></span><span>${esc(lang === "zh" ? site.firm_name_zh : site.firm_name_en)}</span></div>
       </header>
       ${langBox}
       ${!isZh ? `<p style="font-size:15px;color:var(--muted)">${esc(summary)}</p>` : ""}
@@ -537,8 +567,8 @@ for (const lang of ["zh", "en"]) {
   <div class="grid-3">${fallbackRelated.map(x => articleCard(x, lang)).join("")}</div>
 </div></section>`;
 
-    const authorName = a.author ? a.author.split(/\s+/)[0] : (isZh ? "张正雯" : "Zhang Zhengwen");
-    writePage(lang === "zh" ? `articles/${a.slug}/` : `en/articles/${a.slug}/`, lang, `${title} | ${isZh ? site.short_name_zh : site.short_name_en}`, desc,
+    const authorName = authorDisplay(a.author, lang) || (isZh ? "张正雯" : "Zhang Zhengwen");
+    writePage(lang === "zh" ? `articles/${a.slug}/` : `en/articles/${a.slug}/`, lang, `${title} | ${TITLE_BRAND[lang]}`, clipDesc(desc),
       detailBody, "", [
         { "@type": "Article", headline: title, description: desc, datePublished: a.date, dateModified: a.date,
           inLanguage: isZh ? "zh-CN" : "en", keywords: (a.tags || []).join(", "),
@@ -564,14 +594,14 @@ for (const lang of ["zh", "en"]) {
     const isLead = Boolean(m.featured);
     const name = isZh ? m.name : (m.name_en || m.name);
     const role = isZh ? m.role : (m.role_en || m.role);
-    const rendered = renderMarkdown(m.body).html;
+    const rendered = renderMarkdown(extractProfile(m, lang)).html;
     if (isLead) {
       return `<div class="team-hero" style="margin-bottom:44px">
         <img src="${esc(m.avatar || "/images/avatar-zhang.jpg")}" alt="${esc(name)}" loading="lazy">
         <div class="team-bio">
           <div class="team-role">${esc(role)}</div><h2>${esc(name)}</h2>
-          <p><strong>${esc(t.languages)}：</strong>${esc(isZh ? m.languages : m.languages_en)}</p>
-          <p><strong>${esc(t.email)}：</strong><a href="mailto:${esc(m.email)}">${esc(m.email)}</a> · <strong>${esc(t.firm)}：</strong><a href="${esc(m.profile_url)}" target="_blank" rel="noopener">${esc(isZh ? site.firm_name_zh : site.firm_name_en)}</a></p>
+          <p><strong>${esc(t.languages)}${isZh ? "：" : ": "}</strong>${esc(isZh ? m.languages : m.languages_en)}</p>
+          <p><strong>${esc(t.email)}${isZh ? "：" : ": "}</strong><a href="mailto:${esc(m.email)}">${esc(m.email)}</a> · <strong>${esc(t.firm)}${isZh ? "：" : ": "}</strong><a href="${esc(m.profile_url)}" target="_blank" rel="noopener">${esc(isZh ? site.firm_name_zh : site.firm_name_en)}</a></p>
           ${rendered}
         </div>
       </div>`;
@@ -583,8 +613,8 @@ for (const lang of ["zh", "en"]) {
   }).join("")}
 </div></section>`;
   writePage(lang === "zh" ? "team/" : "en/team/", lang,
-    `${t.teamPageTitle} | ${isZh ? site.short_name_zh : site.short_name_en}`,
-    isZh ? "上海大邦律师事务所张正雯律师团队介绍：权益合伙人张正雯律师，专注婚姻家事、财富传承、涉外继承与海外华人境内资产合规转移。" : site.meta_description_en,
+    `${t.teamPageTitle} | ${TITLE_BRAND[lang]}`,
+    isZh ? DESC.zhTeam : DESC.enTeam,
     teamBody, "", [
       ...team.map(m => ({ "@type": "Person", name: isZh ? m.name : (m.name_en || m.name),
         jobTitle: isZh ? m.role : (m.role_en || m.role),
@@ -630,7 +660,7 @@ for (const lang of ["zh", "en"]) {
   </div>
 </div></section>`;
   writePage(lang === "zh" ? "contact/" : "en/contact/", lang,
-    `${t.contactPageTitle} | ${isZh ? site.short_name_zh : site.short_name_en}`,
+    `${t.contactPageTitle} | ${TITLE_BRAND[lang]}`,
     isZh ? `联系张正雯律师团队：电话 ${contact.phone}，邮箱 ${contact.email}，上海大邦律师事务所。` : `Contact Zhang Zhengwen Legal Team at Shanghai Debund Law Firm: ${contact.phone_intl}, ${contact.email}.`,
     contactBody, "", [
       { ...baseOrg, "@type": "LegalService", contactPoint: [
