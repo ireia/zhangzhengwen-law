@@ -28,7 +28,7 @@ collections:
       - { label: "中文摘要 / Summary (ZH)", name: "summary_zh", widget: "text", required: false }
       - { label: "英文摘要 / Summary (EN)", name: "summary_en", widget: "text", required: false }
       - { label: "首页精选 / Featured", name: "featured", widget: "boolean", default: false }
-      - { label: "中文正文 / Body", name: "body", widget: "markdown" }
+      - { label: "中文正文 / Body", name: "body", widget: "markdown", modes: ["raw"] }
 
   - name: "team"
     label: "律师团队 / Team"
@@ -48,7 +48,7 @@ collections:
       - { label: "邮箱 / Email", name: "email", widget: "string", required: false }
       - { label: "个人主页 / Profile URL", name: "profile_url", widget: "string", required: false }
       - { label: "主推律师 / Featured", name: "featured", widget: "boolean", default: false }
-      - { label: "中文介绍 / Bio (ZH)", name: "body", widget: "markdown" }
+      - { label: "中文介绍 / Bio (ZH)", name: "body", widget: "markdown", modes: ["raw"]  }
 
   - name: "site"
     label: "站点与 SEO / Site & SEO"
