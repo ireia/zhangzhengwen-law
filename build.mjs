@@ -656,21 +656,42 @@ function collect(rel = "") {
 collect();
 pages.sort();
 
+const articleDates = new Map(articles.map(a => [a.slug, a.date]));
+const latestContentDate = articles.reduce((max, a) => (a.date && a.date > max ? a.date : max), "2026-12-22");
+
+function seoMeta(p) {
+  const clean = p.replace(/^\/en\/?/, "").replace(/^\/+|\/+$/g, "");
+  if (clean === "") return { lastmod: latestContentDate, priority: "1.0", changefreq: "weekly" };
+  if (clean === "articles") return { lastmod: latestContentDate, priority: "0.9", changefreq: "weekly" };
+  if (clean.startsWith("articles/")) {
+    const slug = clean.slice("articles/".length);
+    return { lastmod: articleDates.get(slug) || latestContentDate, priority: "0.7", changefreq: "monthly" };
+  }
+  if (clean === "team" || clean === "contact") {
+    return { lastmod: latestContentDate, priority: "0.6", changefreq: "monthly" };
+  }
+  return { lastmod: latestContentDate, priority: "0.5", changefreq: "monthly" };
+}
+
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 ${pages.map(p => {
-  const lang = p.startsWith("/en/") ? "en" : "zh";
   const clean = p.replace(/^\/en\/?/, "");
+  const { lastmod, priority, changefreq } = seoMeta(p);
   return `  <url>
-    <loc>${BASE}${p}</loc>
-    <lastmod>${articles[0]?.date || "2026-12-22"}</lastmod>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="${urlOf("zh", clean)}"/>
-    <xhtml:link rel="alternate" hreflang="en" href="${urlOf("en", clean)}"/>
+    <loc>${esc(BASE + p)}</loc>
+    <lastmod>${lastmod}</lastmod>
+    <changefreq>${changefreq}</changefreq>
+    <priority>${priority}</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="${esc(urlOf("zh", clean))}"/>
+    <xhtml:link rel="alternate" hreflang="en" href="${esc(urlOf("en", clean))}"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="${esc(urlOf("zh", clean))}"/>
   </url>`;
 }).join("\n")}
 </urlset>
 `;
 fs.writeFileSync(path.join(DIST, "sitemap.xml"), sitemap, "utf8");
-fs.writeFileSync(path.join(DIST, "robots.txt"), `User-agent: *\nAllow: /\nDisallow: /admin/\n\nSitemap: ${BASE}/sitemap.xml\n`, "utf8");
+fs.writeFileSync(path.join(DIST, "robots.txt"),
+  `User-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /*?theme=\n\nSitemap: ${BASE}/sitemap.xml\n`, "utf8");
 
 console.log(`Built ${pages.length} pages into dist/ (${articles.length} articles, ${team.length} team members)`);
